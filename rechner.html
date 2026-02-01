@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Distanz-Rechner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #0f1419;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+            border: 1px solid rgba(102, 126, 234, 0.2);
+        }
+
+        h1 {
+            color: #8b9eff;
+            margin-bottom: 10px;
+            font-size: 2em;
+            text-align: center;
+            text-shadow: 0 0 20px rgba(139, 158, 255, 0.3);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #a0a0a0;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: #1a1f2e;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+            color: #a0a0a0;
+            border: 1px solid rgba(139, 158, 255, 0.2);
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            border: 1px solid transparent;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #e0e0e0;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid rgba(139, 158, 255, 0.3);
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s;
+            background: #1a1f2e;
+            color: #e0e0e0;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #8b9eff;
+            box-shadow: 0 0 0 3px rgba(139, 158, 255, 0.2);
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 10px;
+            text-align: center;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+            animation: slideIn 0.4s;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .result-label {
+            color: white;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+            opacity: 0.9;
+        }
+
+        .result-value {
+            color: white;
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+
+        .info-box {
+            background: #1a1f2e;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #8b9eff;
+        }
+
+        .info-box p {
+            color: #a0a0a0;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+
+        .info-box strong {
+            color: #8b9eff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Distanz-Rechner</h1>
+        <p class="subtitle">Berechne den wahren Abstand mit der Formel</p>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('direct')">Direktberechnung</button>
+            <button class="tab" onclick="switchTab('reverse')">Rückberechnung</button>
+        </div>
+
+        <!-- Direktberechnung -->
+        <div id="direct" class="tab-content active">
+            <div class="input-group">
+                <label for="horizontal">Horizontaler Abstand (ft)</label>
+                <input type="number" id="horizontal" placeholder="z.B. 30" min="0" step="5">
+            </div>
+
+            <div class="input-group">
+                <label for="vertikal">Vertikaler Abstand (ft)</label>
+                <input type="number" id="vertikal" placeholder="z.B. 20" min="0" step="5">
+            </div>
+
+            <button class="calculate-btn" onclick="berechneWahrenAbstand()">Berechnen</button>
+
+            <div id="result-direct" class="result">
+                <div class="result-label">Wahrer Abstand</div>
+                <div class="result-value" id="result-value-direct">0 ft</div>
+            </div>
+
+            <div class="info-box">
+                <p><strong>Formel:</strong> Wahrer Abstand = max(H, V) + floor((0.5 × min(H, V)) / 5) × 5</p>
+                <p style="margin-top: 8px; font-size: 0.85em;">Der kürzere Wert wird halbiert und abgerundet.</p>
+            </div>
+        </div>
+
+        <!-- Rückberechnung -->
+        <div id="reverse" class="tab-content">
+            <div class="input-group">
+                <label for="wahrer-abstand">Gewünschter wahrer Abstand (ft)</label>
+                <input type="number" id="wahrer-abstand" placeholder="z.B. 40" min="0" step="5">
+            </div>
+
+            <div class="input-group">
+                <label for="bekannte-variable">Bekannte Variable</label>
+                <select id="bekannte-variable" style="width: 100%; padding: 15px; border: 2px solid rgba(139, 158, 255, 0.3); border-radius: 10px; font-size: 1em; background: #1a1f2e; color: #e0e0e0;">
+                    <option value="horizontal">Horizontal</option>
+                    <option value="vertikal">Vertikal</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label for="bekannter-wert">Wert der bekannten Variable (ft)</label>
+                <input type="number" id="bekannter-wert" placeholder="z.B. 30" min="0" step="5">
+            </div>
+
+            <button class="calculate-btn" onclick="berechneRueckwaerts()">Berechnen</button>
+
+            <div id="result-reverse" class="result">
+                <div class="result-label" id="result-label-reverse">Ergebnis</div>
+                <div class="result-value" id="result-value-reverse">0 ft</div>
+            </div>
+
+            <div class="info-box">
+                <p><strong>Hinweis:</strong> Die Rückberechnung ermittelt die fehlende Variable basierend auf dem gewünschten wahren Abstand.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            // Tabs umschalten
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+            
+            // Ergebnisse verstecken
+            document.querySelectorAll('.result').forEach(result => result.classList.remove('show'));
+        }
+
+        function wahrerAbstand(horizontal, vertikal) {
+            // Immer den kürzeren Wert halbieren
+            const kuerzer = Math.min(horizontal, vertikal);
+            const laenger = Math.max(horizontal, vertikal);
+            const diagonal = 0.5 * kuerzer;
+            const diagonalAbgerundet = Math.floor(diagonal / 5) * 5;
+            return laenger + diagonalAbgerundet;
+        }
+
+        function berechneWahrenAbstand() {
+            const horizontal = parseFloat(document.getElementById('horizontal').value);
+            const vertikal = parseFloat(document.getElementById('vertikal').value);
+
+            if (isNaN(horizontal) || isNaN(vertikal)) {
+                alert('Bitte gib gültige Werte ein!');
+                return;
+            }
+
+            const ergebnis = wahrerAbstand(horizontal, vertikal);
+            
+            document.getElementById('result-value-direct').textContent = ergebnis + ' ft';
+            document.getElementById('result-direct').classList.add('show');
+        }
+
+        function berechneRueckwaerts() {
+            const wahrerAbstandZiel = parseFloat(document.getElementById('wahrer-abstand').value);
+            const bekannteVariable = document.getElementById('bekannte-variable').value;
+            const bekannterWert = parseFloat(document.getElementById('bekannter-wert').value);
+
+            if (isNaN(wahrerAbstandZiel) || isNaN(bekannterWert)) {
+                alert('Bitte gib gültige Werte ein!');
+                return;
+            }
+
+            let ergebnis;
+            let ergebnisLabel;
+
+            // Neue Logik: Der kürzere Wert wird halbiert
+            // wahrerAbstand = max(H, V) + floor((0.5 × min(H, V)) / 5) × 5
+
+            if (bekannteVariable === 'horizontal') {
+                // Vertikal berechnen, wenn Horizontal bekannt ist
+                const horizontal = bekannterWert;
+                
+                // Fall 1: Horizontal ist der längere Wert (Vertikal wird halbiert)
+                // wahrerAbstand = horizontal + floor((0.5 × vertikal) / 5) × 5
+                const differenz1 = wahrerAbstandZiel - horizontal;
+                if (differenz1 >= 0) {
+                    const vertikal1 = differenz1 * 2;
+                    // Prüfen ob dieser Fall gültig ist (vertikal <= horizontal)
+                    if (vertikal1 <= horizontal) {
+                        ergebnis = Math.ceil(vertikal1 / 5) * 5;
+                        ergebnisLabel = 'Vertikaler Abstand';
+                        
+                        // Verifizierung
+                        if (wahrerAbstand(horizontal, ergebnis) !== wahrerAbstandZiel) {
+                            // Feinabstimmung
+                            for (let v = 0; v <= horizontal + 20; v += 5) {
+                                if (wahrerAbstand(horizontal, v) === wahrerAbstandZiel) {
+                                    ergebnis = v;
+                                    break;
+                                }
+                            }
+                        }
+                    } else {
+                        // Fall 2: Vertikal ist der längere Wert (Horizontal wird halbiert)
+                        // wahrerAbstand = vertikal + floor((0.5 × horizontal) / 5) × 5
+                        const abgerundet = Math.floor((0.5 * horizontal) / 5) * 5;
+                        ergebnis = wahrerAbstandZiel - abgerundet;
+                        
+                        if (ergebnis < horizontal) {
+                            alert('Mit diesem horizontalen Wert ist der gewünschte wahre Abstand nicht erreichbar!');
+                            return;
+                        }
+                        
+                        ergebnisLabel = 'Vertikaler Abstand';
+                    }
+                } else {
+                    alert('Der wahre Abstand muss größer oder gleich dem horizontalen Abstand sein!');
+                    return;
+                }
+
+            } else {
+                // Horizontal berechnen, wenn Vertikal bekannt ist
+                const vertikal = bekannterWert;
+                
+                // Fall 1: Vertikal ist der längere Wert (Horizontal wird halbiert)
+                // wahrerAbstand = vertikal + floor((0.5 × horizontal) / 5) × 5
+                const differenz1 = wahrerAbstandZiel - vertikal;
+                if (differenz1 >= 0) {
+                    const horizontal1 = differenz1 * 2;
+                    // Prüfen ob dieser Fall gültig ist (horizontal <= vertikal)
+                    if (horizontal1 <= vertikal) {
+                        ergebnis = Math.ceil(horizontal1 / 5) * 5;
+                        ergebnisLabel = 'Horizontaler Abstand';
+                        
+                        // Verifizierung
+                        if (wahrerAbstand(ergebnis, vertikal) !== wahrerAbstandZiel) {
+                            // Feinabstimmung
+                            for (let h = 0; h <= vertikal + 20; h += 5) {
+                                if (wahrerAbstand(h, vertikal) === wahrerAbstandZiel) {
+                                    ergebnis = h;
+                                    break;
+                                }
+                            }
+                        }
+                    } else {
+                        // Fall 2: Horizontal ist der längere Wert (Vertikal wird halbiert)
+                        // wahrerAbstand = horizontal + floor((0.5 × vertikal) / 5) × 5
+                        const abgerundet = Math.floor((0.5 * vertikal) / 5) * 5;
+                        ergebnis = wahrerAbstandZiel - abgerundet;
+                        
+                        if (ergebnis < vertikal) {
+                            alert('Mit diesem vertikalen Wert ist der gewünschte wahre Abstand nicht erreichbar!');
+                            return;
+                        }
+                        
+                        ergebnisLabel = 'Horizontaler Abstand';
+                    }
+                } else {
+                    alert('Der wahre Abstand muss größer oder gleich dem vertikalen Abstand sein!');
+                    return;
+                }
+            }
+
+            document.getElementById('result-label-reverse').textContent = ergebnisLabel;
+            document.getElementById('result-value-reverse').textContent = ergebnis + ' ft';
+            document.getElementById('result-reverse').classList.add('show');
+        }
+
+        // Enter-Taste Support
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                const activeTab = document.querySelector('.tab-content.active');
+                if (activeTab.id === 'direct') {
+                    berechneWahrenAbstand();
+                } else {
+                    berechneRueckwaerts();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
